@@ -3,7 +3,7 @@
 # test_bdd a besoin d'une base MariaDB de TEST (variables DB_TEST_*) : sans elle il est IGNORÉ, pas réussi.
 cd "$(dirname "$0")/.." || exit 1
 status=0; ignores=0
-for t in test_indicateurs test_client test_simulation test_resultat test_bdd; do
+for t in test_indicateurs test_client test_simulation test_pont test_bdd; do
   echo "== $t"
   out=$(php "scripts/$t.php"); code=$?
   case $code in
