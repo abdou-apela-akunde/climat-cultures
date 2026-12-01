@@ -1,6 +1,8 @@
 # Contrat d'interface DEV ↔ DATA
 
-> Version **1.0.0** — 15/10/2026 — Équipe 7. Tout changement passe par une Pull Request relue par un membre de **chaque** pôle, et augmente le numéro de version (MAJEUR si un champ change de sens ou disparaît, MINEUR si on ajoute un champ, CORRECTIF pour une précision de texte).
+> Version **1.1.0** — 25/11/2026 — Équipe 7 — **proposée : en attente de relecture par un membre de chaque pôle** (remplace la 1.0.0 du 15/10/2026). Tout changement passe par une Pull Request relue par un membre de **chaque** pôle, et augmente le numéro de version (MAJEUR si un champ change de sens ou disparaît, MINEUR si on ajoute un champ, CORRECTIF pour une précision de texte).
+>
+> **Historique** — 1.0.0 (15/10) : version initiale, écrite pour SQLite. 1.1.0 (25/11) : base MariaDB, identifiant de session `id_session` (champ ajouté), horizons et verdicts précisés, règle du seuil de gel écrite. Aucun champ des flux A et B ne change de sens.
 
 ## 1. Flux A — DEV → DATA : la série climatique
 
@@ -32,9 +34,11 @@ Fichier : `scripts/lib/indicateurs.php`. DEV appelle, ne réécrit jamais.
 | `calculer_periode(array $jours, array $culture, float $latitude)` | jours du flux A, ligne de `Dim_Culture`, latitude de la commune | `gdd`, `jours_gel`, `jours_stress`, `bilan_hydrique`, `nb_jours`, `nb_jours_manquants` |
 | `calculer_horizon(array $serie, array $culture, float $latitude, int $annee_debut, int $annee_fin, float $part_min = 0.95)` | série complète, bornes de l'horizon | moyennes annuelles + `nb_annees_valides`, `nb_jours_manquants` : **une ligne de `Fact_Indicateur`** |
 
+DEV assemble les flux A, B et C dans `scripts/lib/simulation.php` (`lancer_simulation`) : il ne réécrit pas les formules.
+
 Règles de calcul (choix de travail, à confirmer par DATA 2) :
 - `Tmoy = (t_max + t_min) / 2`.
-- Jour de gel : `t_min < seuil_gel_c` (strict). Jour de stress : `t_max > seuil_stress_thermique_c` (strict). Un jour exactement au seuil n'est pas compté.
+- **Décision du 25/11/2026 (seuil de gel).** Jour de gel : `t_min < seuil_gel_c` (strict). Jour de stress : `t_max > seuil_stress_thermique_c` (strict). Un jour exactement au seuil n'est pas compté ; le cas est couvert par le test `TEST_D_SEUIL_EXACT`. Choix de travail de DEV et DATA 3 ; **à confirmer par DATA 2** (si la règle change, modifier `calculer_periode`, `resultats_attendus.csv` et ce paragraphe, avec une nouvelle version).
 - GDD : somme de `max(0, Tmoy − t_base_c)`.
 - Bilan hydrique : somme de `precip − ET0`, ET0 de Hargreaves (latitude de la **commune**, jour de l'année).
 - Valeur manquante : le jour est ignoré pour l'indicateur qui en a besoin et compté dans `nb_jours_manquants`.
@@ -44,9 +48,29 @@ Règles de calcul (choix de travail, à confirmer par DATA 2) :
 
 Contrat de test : `php scripts/test_indicateurs.php` doit rester à 0 KO. Les résultats attendus sont dans `DATA/tests/resultats_attendus.csv`.
 
-## 3. Flux C — écriture dans la base
+## 3. Flux C — écriture dans la base (MariaDB)
 
-DEV écrit **une ligne par couple** dans `Fact_Indicateur` en `INSERT ... ON CONFLICT (id_commune, id_culture, id_temps, id_modele) DO UPDATE`, avec requêtes préparées PDO. Les identifiants numériques viennent des dimensions (`SELECT id_commune FROM Dim_Commune WHERE code_insee = ?`). Les clés étrangères sont actives (`PRAGMA foreign_keys = ON` à chaque connexion).
+Base de référence : **MariaDB** (`DATA/sql/03_schema_mariadb.sql`). DEV écrit **une ligne par couple et par horizon** dans `Fact_Indicateur` avec une requête préparée PDO :
+
+```sql
+INSERT INTO Fact_Indicateur (id_session, id_commune, id_culture, id_temps, id_modele,
+                             gdd, jours_gel, jours_stress, bilan_hydrique,
+                             nb_annees_valides, nb_jours_manquants, verdict)
+VALUES (:s, :co, :cu, :t, :m, :gdd, :gel, :str, :bil, :na, :nm, :v)
+ON DUPLICATE KEY UPDATE gdd = VALUES(gdd), …, calcule_le = CURRENT_TIMESTAMP;
+```
+
+- **`id_session`** : DEV fournit à chaque écriture et à chaque lecture un jeton aléatoire de **32 caractères hexadécimaux minuscules** (`bin2hex(random_bytes(16))`). Il fait partie de la clé d'unicité `uq_fact (id_session, id_commune, id_culture, id_temps, id_modele)`. Toute lecture est filtrée par `id_session`.
+- Les identifiants numériques viennent des dimensions (`SELECT id_commune FROM Dim_Commune WHERE code_insee = ?`).
+- Les clés étrangères sont actives par défaut (InnoDB). Pas de `PRAGMA`.
+- `verdict` : `favorable`, `a_surveiller` ou `defavorable` (sans accent ni majuscule), ou `NULL` tant que la règle d'attribution n'est pas définie (DATA 2).
+- `NULL` = non calculable ; jamais 0.
+- Droit à l'effacement : `DELETE FROM Fact_Indicateur WHERE id_session = :s`. Conservation : 30 jours (`calcule_le`), purge par `scripts/purger.php`.
+
+## 3 bis. Données de référence
+
+- `Dim_Temps.horizon` ∈ { `reference` = **1990-2019**, `horizon_2050` = **2020-2049** } : deux périodes de 30 ans sans chevauchement ; l'API s'arrête au 01/01/2050.
+- `Dim_Modele.nom_modele` : identifiant exact de l'API. Seul `MRI_AGCM3_2_S` est `valide`.
 
 ## 4. Erreurs
 
