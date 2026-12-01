@@ -25,7 +25,7 @@ Règles : une branche par sujet, une Pull Request relue par au moins un autre me
 | 10/10 | Abdou | Document d'analyse (premier jet complet, contributions DATA 1, 2 et 3 intégrées) | Fait, à relire | Document d'analyse |
 | 13/10 | Abdou | Page PHP de test (PHP 8.4, SQLite PDO disponible) | Fait | `scripts/page-statique/test.php` |
 | 13/10 | Abdou | Charte et journal IA mis à jour pour 5 membres | En cours | `Docs/CHARTE-IA.md`, `Docs/JOURNAL-IA.md` |
-| 04/10 | Amina DJAYJI (DATA 1) | Sourcer les seuils des cultures retenues (blé tendre, maïs grain, vigne) : valeur, unité, source, date de consultation | À faire | Contribution DATA 1, §8 « Décisions ouvertes » |
+| 04/10 | Amina DJAYJI (DATA 1) | Sourcer les seuils des cultures retenues (blé tendre, maïs grain, vigne) : valeur, unité, source, date de consultation | Fait le 01/12 (statut `a_verifier`, voir ligne du 01/12) | Contribution DATA 1, §8 « Décisions ouvertes » |
 | 08/10 | Aicha DABO (DATA 2) | Confirmer les règles de calcul : cas limites et valeurs manquantes (§5 de DATA 2), et calcul de la température moyenne (écart entre sa formule et la variable de l'API relevé à l'intégration) | À faire | Contribution DATA 2, §5, et `SUIVI.md` (décisions du 13/10) |
 | 05/10 | Marie-Chrislaine ETAMANDO (DATA 3) avec Amina DJAYJI (DATA 1) | Valider la structure finale de `Dim_Culture` : colonnes manquantes (`gdd_maturite`, températures optimales) et noms de colonnes à harmoniser | À faire | Contribution DATA 1, §8 et DATA 3, tableau des dimensions |
 | 24/11 | Marie-Chrislaine ETAMANDO (DATA 3) | Schéma MariaDB recréé sur AlwaysData (5 dimensions et table de faits, grain par horizon, `id_session`) et rempli : 16 communes, 10 cultures, 2 horizons, 3 modèles | Fait | `DATA/sql/03_schema_mariadb.sql` (branche `data3-integration`) |
@@ -40,9 +40,21 @@ Règles : une branche par sujet, une Pull Request relue par au moins un autre me
 | 25/11 | Abdou | Tests : calcul 23 OK, client API 16 OK, simulation 17 OK, base MariaDB de test sur AlwaysData 24 OK (`test_bdd.php`) | Fait | `sh scripts/run_tests.sh`, capture |
 | 25/11 | Abdou | Corrections du retour J1/J2 : dossier `Data/` regroupé dans `DATA/` (casse), `.env` retiré du suivi Git, tag `jalon-2` refait sur `dev`, `J2.zip` et doublon du contrat supprimés, script SQLite retiré | Fait | historique de `dev` |
 | 25/11 | Abdelwadoud ALLOUNE (DEV) | Contribution J2 DEV : à compléter par Abdelwadoud (relecture de l'architecture et du client API) | À compléter | |
-| 25/11 | Amina DJAYJI (DATA 1) | Remplir `Ref_Source_Seuil` (vide aujourd'hui) : valeur avec mention ARVALIS ou IFV « à vérifier », sans mention « non sourcé », aucune source inventée par l'IA ; fournir son journal IA individuel | À faire | `DATA/sql/03_schema_mariadb.sql`, `Docs/Journal-IA/` |
+| 25/11 | Amina DJAYJI (DATA 1) | Remplir `Ref_Source_Seuil` (vide aujourd'hui) : valeur avec mention ARVALIS ou IFV « à vérifier », sans mention « non sourcé », aucune source inventée par l'IA ; fournir son journal IA individuel | Table remplie le 01/12 ; journal IA individuel : à vérifier | `DATA/sql/03_schema_mariadb.sql`, `Docs/Journal-IA/` |
 | 25/11 | Aicha DABO (DATA 2) | Confirmer le seuil de gel strict (`<`), écrire la règle d'attribution du verdict, vérifier l'évapotranspiration de l'API contre Hargreaves avant d'afficher le bilan hydrique | À faire | `CONTRAT-INTERFACE.md` §2 |
 | 25/11 | Équipe | Retester `EC_Earth3P_HR` sur les 16 communes ; tester `CMCC_CM2_VHR4` ; chiffrer le quota du calcul à la demande ; valider la durée de purge | À faire | `MODELE-DONNEES.md` §5 |
+| 01/12 | Abdou (DEV-A, serveur) | Calcul à la demande de bout en bout sur AlwaysData : flux A (API), B (calcul), C (écriture) ; simulation réelle Reims + Vigne : référence 16,7 et horizon 2050 11,3 jours de gel, 30 années valides, 0 jour manquant. Contrôle indépendant (awk sur la série 2020-2049) : 11,3 | Fait | Capture phpMyAdmin et sortie awk |
+| 01/12 | Abdou (DEV-A) | Raccordement du serveur aux vues de DEV-B : `pont_vues.php` (forme des données), erreurs 400/404/503, route d'effacement (POST + CSRF), `.env` cherché aussi dans `~/` (tests, simulation, purge) | Fait | `scripts/lib/pont_vues.php`, `App/public/index.php`, `LISEZ-MOI-RACCORDEMENT.md` |
+| 01/12 | Abdou (DEV-A) | Déploiement : racine du site sur `App/public`, `.env` déplacé dans `~/` (réponse 403 sur `/.env`), pages Reims + Vigne et un cas au seuil non sourcé affichés avec les données réelles | Fait | Captures de la page de résultat |
+| 01/12 | Abdou | Tests sur le serveur : calcul 23 OK, client API 16 OK, simulation 17 OK, pont vues 16 OK, base MariaDB de test 24 OK | Fait | `sh scripts/run_tests.sh` |
+| 01/12 | Abdelwadoud ALLOUNE (DEV-B, interface) | Écrans accueil, sélection commune × culture, résultat (jours de gel, période de référence, horizon 2050, seuil et statut), états d'erreur, page Méthode, avec données fictives puis raccordés à la base | Fait | `App/vues/`, `App/public/` (branche `sprint1-interface`) |
+| 01/12 | Amina DJAYJI (DATA 1) | Sourçage des seuils du MVP : 4 lignes dans `Ref_Source_Seuil` (blé `t_base_c`, maïs `t_base_c` et `gdd_maturite_cj`, vigne `seuil_gel_c`) avec source précise, URL, date de consultation et limites de la valeur ; statut `a_verifier` | Fait | `DATA/sql/04_data1_ref_source_seuil.sql`, `Docs/Analyse/DATA1_sources_MVP.md` |
+| 01/12 | Abdou | Doublons de sourçage retirés : les 4 lignes provisoires d'Abdou (sans URL) supprimées, script d'Amina gardé comme seul script de sourçage | Fait | table `Ref_Source_Seuil` |
+| 01/12 | Abdou | Fusion de `sprint1-serveur` dans `dev` et tag `sprint1` | Fait, vérifier que le tag pointe sur `dev` | tag `sprint1` |
+| 01/12 | Abdou | Tâche planifiée quotidienne de `purger.php` sur AlwaysData (purge à 30 jours) | À faire | `scripts/purger.php` |
+| 01/12 | Abdelwadoud ALLOUNE (DEV-B) | Bouton « Effacer mes données » sur la page de résultat (la route serveur existe, le formulaire est fourni dans `LISEZ-MOI-RACCORDEMENT.md`) | À faire (sprint suivant) | |
+| 01/12 | Marie-Chrislaine ETAMANDO (DATA 3) | Pull Requests #2 et #3 : à relire et à résumer ici par leur auteure | À compléter | GitHub |
+| 01/12 | Aicha DABO (DATA 2) | Confirmer le plafond à 30 °C des degrés-jours du maïs (convention ARVALIS base 6-30 °C, non appliqué dans `indicateurs.php`) | À faire | `Docs/Analyse/DATA1_sources_MVP.md` |
 
 ## Décisions
 | Date | Décision | Pourquoi |
@@ -58,6 +70,9 @@ Règles : une branche par sujet, une Pull Request relue par au moins un autre me
 | 25/11 | Une seule base : MariaDB (AlwaysData). Le script SQLite (`creation_bdd.sql`) est abandonné et supprimé du dépôt | Une chose écrite doit être une chose exécutée ; le schéma MariaDB a été exécuté le 24/11. Retenu par Marie et Abdou, relecture des autres dans la PR |
 | 25/11 | Conservation des lignes : 30 jours, puis purge | Proposition de DATA 3, **à valider par l'équipe** |
 | 25/11 | Seuil de gel : jour de gel si `t_min` < seuil (strict) ; stress si `t_max` > seuil (strict) | Choix de travail écrit dans le contrat v1.1.0, **à confirmer par DATA 2** |
+| 01/12 | Les pages sont dans `App/public` (vues de DEV-B) ; le dossier provisoire `public/` est abandonné. DEV-A fournit les données par `pont_vues.php` | Un seul jeu de vues ; le serveur s'adapte aux vues et ne les modifie pas |
+| 01/12 | Le statut des seuils reste `a_verifier` tant que l'équipe ne les a pas validés ; la page affiche « à vérifier » ou « non sourcé » avec la source | Vérification documentaire d'Amina faite, validation métier de l'équipe pas encore faite |
+| 01/12 | Le `.env` vit dans `~/` (hors du dossier du site) ; les scripts et les pages le cherchent dans le dépôt puis dans `~/` | La clé et les mots de passe ne doivent jamais être dans le dossier servi ni dans Git |
 
 ## Problèmes et risques
 | Date | Problème | Action |
@@ -72,3 +87,10 @@ Règles : une branche par sujet, une Pull Request relue par au moins un autre me
 | 25/11 | `Ref_Source_Seuil` est vide ; les seuils des cultures ne sont pas validés | DATA 1 remplit la table ; aucune valeur agronomique n'est fournie par l'IA |
 | 25/11 | Le verdict (`favorable`, `a_surveiller`, `defavorable`) n'a pas de règle : la colonne reste vide | DATA 2 écrit la règle |
 | 25/11 | `et0_fao_evapotranspiration_sum` de l'API semble plus élevée que la formule de Hargreaves utilisée pour le bilan hydrique | DATA 2 vérifie avant tout affichage du bilan hydrique |
+| 01/12 | Des lignes de sourçage en double (provisoires d'Abdou et vraies d'Amina) : la page aurait affiché la première, sans URL | Lignes provisoires supprimées ; un seul script de sourçage dans le dépôt |
+| 01/12 | Les scripts ne lisaient le `.env` qu'à la racine du dépôt : après son déplacement dans `~/`, `test_bdd` était ignoré (et `purger.php` aurait échoué) | `charger_env_auto()` dans `db.php`, utilisée par tous les scripts ; 5 suites de tests OK |
+| 01/12 | Maïs : la convention ARVALIS plafonne la température à 30 °C pour les degrés-jours, notre calcul ne plafonne pas | Question posée à DATA 2 (hors périmètre de l'écran du sprint 1) |
+| 01/12 | Vigne : le seuil de −2 °C dépend du stade et de l'humidité, mais il est appliqué toute l'année | Limite à écrire dans la page « Méthode » |
+| 01/12 | Les vues arrondissent les jours de gel à l'entier (16,7 affiché 17), la base garde la décimale | À signaler à la revue ; décision d'affichage à prendre avec DEV-B |
+| 01/12 | La clé API exposée en novembre n'est pas confirmée comme révoquée ; le mot de passe de la base est apparu dans une conversation | Demander la révocation à l'enseignant ; changer le mot de passe de la base AlwaysData |
+| 01/12 | Le bouton d'effacement n'est pas dans l'interface : le droit à l'effacement n'est utilisable que côté serveur | Ajout par DEV-B au sprint suivant |
