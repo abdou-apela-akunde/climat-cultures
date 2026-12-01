@@ -13,12 +13,6 @@
         </a>
         <p><a class="lien" href="index.php?page=methode">Méthode &amp; sources</a></p>
     </div>
-
-    <figure class="accueil-visuel">
-        <!-- Emplacement de la photo de la maquette (image à ajouter dans public/img) -->
-        <div class="visuel-champs" role="img" aria-label="Paysage de champs cultivés"></div>
-        <figcaption>Comprendre les tendances, préparer l'avenir.</figcaption>
-    </figure>
 </section>
 
 <div class="conteneur">

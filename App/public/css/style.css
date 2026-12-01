@@ -89,15 +89,9 @@ a:focus-visible, button:focus-visible, select:focus-visible {
 }
 
 /* Accueil */
-.accueil { display: grid; grid-template-columns: 1fr 1fr; gap: 64px; align-items: center; }
+.accueil { max-width: 720px; }
 .accroche { display: flex; align-items: center; gap: 8px; color: var(--vert); font-weight: 500; }
 .accueil .bouton { margin-bottom: 20px; }
-.accueil-visuel { margin: 0; }
-.visuel-champs {
-    aspect-ratio: 6 / 5; border-radius: var(--rayon);
-    background: linear-gradient(180deg, #D9DCD6 0%, #CBD3C4 35%, #9DB08A 55%, #C9B48A 80%, #D8C39A 100%);
-}
-.accueil-visuel figcaption { color: var(--texte-doux); margin-top: 12px; }
 
 /* Formulaire de sélection */
 .formulaire label { display: block; font-weight: 600; margin: 20px 0 8px; }
@@ -162,9 +156,11 @@ a:focus-visible, button:focus-visible, select:focus-visible {
 /* Petits écrans */
 @media (max-width: 760px) {
     h1 { font-size: 1.9rem; }
-    .accueil { grid-template-columns: 1fr; gap: 32px; }
     .nav { gap: 20px; }
     .carte { padding: 16px; }
     .tableau { font-size: .85rem; }
     .tableau th, .tableau td { padding: 8px 6px; }
 }
+
+/* Page Méthode */
+.methode h2 { font-size: 1.2rem; margin: 28px 0 8px; }

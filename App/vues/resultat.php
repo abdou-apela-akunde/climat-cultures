@@ -29,9 +29,7 @@ $lienModifier = 'index.php?page=selection&commune=' . urlencode($commune['code_i
     <p class="surtitre"><?= fictif() ? 'Exemple fictif · ' : '' ?>Projection incertaine</p>
     <h1><?= e(phrase_synthese($donnees['difference_jours_gel'])) ?></h1>
 
-    <?php if (($donnees['verdict'] ?? null) === null): ?>
-        <p class="encart-info">Verdict non disponible : la règle d'attribution est en cours de définition.</p>
-    <?php else: ?>
+    <?php if (($donnees['verdict'] ?? null) !== null): ?>
         <p class="encart-info"><?= e($donnees['verdict']) ?></p>
     <?php endif; ?>
 
