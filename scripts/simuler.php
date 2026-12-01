@@ -13,7 +13,7 @@ foreach (array_slice($argv, 1) as $a) { if (preg_match('/^--(\w+)=(.*)$/', $a, $
 foreach (['commune', 'culture', 'modele'] as $k) {
     if (empty($opt[$k])) { fwrite(STDERR, "Option --$k manquante.\n"); exit(2); }
 }
-charger_env(__DIR__ . '/../.env');
+charger_env_auto();
 $cle = getenv('OPENMETEO_API_KEY');
 if ($cle === false || $cle === '') { fwrite(STDERR, "OPENMETEO_API_KEY absente de l'environnement.\n"); exit(2); }
 

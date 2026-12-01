@@ -9,5 +9,5 @@ require __DIR__ . '/lib/simulation.php';
 
 $jours = 30;
 foreach (array_slice($argv, 1) as $a) { if (preg_match('/^--jours=(\d+)$/', $a, $m)) { $jours = (int) $m[1]; } }
-charger_env(__DIR__ . '/../.env');
+charger_env_auto();
 echo purger_anciennes_lignes(connexion_bdd(), $jours), " ligne(s) supprimée(s) (plus de $jours jours).\n";

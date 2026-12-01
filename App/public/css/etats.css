@@ -1,0 +1,336 @@
+/* Écrans d'état, bandeau « données incomplètes », page Méthode et pied de page.
+   Chargé après style.css : on réutilise ses variables, avec une valeur de secours. */
+
+.icone {
+    width: 20px;
+    height: 20px;
+    flex-shrink: 0;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    vertical-align: middle;
+}
+
+/* ---------- Boutons des écrans d'état ---------- */
+
+.etat-bouton-plein,
+.etat-bouton-contour {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 20px;
+    border-radius: 6px;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.etat-bouton-plein {
+    background: var(--vert, #22543d);
+    color: #fff;
+    border: 1px solid var(--vert, #22543d);
+}
+
+.etat-bouton-plein:hover {
+    background: var(--vert-fonce, #1a4230);
+}
+
+.etat-bouton-contour {
+    background: #fff;
+    color: var(--vert, #22543d);
+    border: 1px solid var(--vert, #22543d);
+}
+
+.etat-bouton-contour:hover {
+    background: var(--vert-clair, #e8eee9);
+}
+
+.etat-lien {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+/* ---------- Écrans d'état ---------- */
+
+.etat {
+    max-width: 760px;
+    padding: 0 32px 32px;
+    color: var(--texte, #22382d);
+}
+
+.etat-etiquette {
+    margin: 0 0 20px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+    color: var(--alerte, #9a4a1f);
+}
+
+.etat-chargement .etat-etiquette {
+    color: var(--vert, #22543d);
+}
+
+.etat-icone {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 56px;
+    height: 56px;
+    border-radius: 8px;
+    background: var(--alerte-fond, #fff1e8);
+    color: var(--alerte, #9a4a1f);
+}
+
+.etat-icone .icone {
+    width: 28px;
+    height: 28px;
+}
+
+.etat-chargement .etat-icone {
+    background: none;
+}
+
+/* Roue qui tourne pendant le chargement */
+.etat-roue {
+    width: 46px;
+    height: 46px;
+    border: 4px solid var(--gris-clair, #d6ddd7);
+    border-top-color: var(--vert, #22543d);
+    border-radius: 50%;
+    animation: etat-tourne 1s linear infinite;
+}
+
+@keyframes etat-tourne {
+    to { transform: rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .etat-roue { animation-duration: 3s; }
+}
+
+.etat-titre {
+    margin: 24px 0 16px;
+    font-size: 1.9rem;
+    color: var(--titre, #1f3d2e);
+}
+
+.etat-rappel {
+    color: var(--texte-discret, #5f6b63);
+}
+
+.etat-conseil {
+    font-weight: 600;
+}
+
+.etat .etat-bouton-plein,
+.etat .etat-bouton-contour {
+    margin: 8px 0 16px;
+}
+
+.etat-note {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 24px;
+    color: var(--texte-discret, #5f6b63);
+}
+
+.etat-note .icone {
+    color: var(--vert, #22543d);
+}
+
+/* ---------- Bandeau « données incomplètes » ---------- */
+
+.bandeau-incomplet {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    margin: 20px 0;
+    padding: 14px 18px;
+    border-radius: 6px;
+    background: var(--alerte-fond, #fff1e8);
+    color: var(--alerte, #9a4a1f);
+}
+
+.bandeau-incomplet p {
+    margin: 0;
+}
+
+.bandeau-incomplet .icone {
+    margin-top: 2px;
+}
+
+/* ---------- Page Méthode & sources ---------- */
+
+.methode {
+    padding-bottom: 16px;
+}
+
+.methode h1 {
+    margin: 8px 0 16px;
+    font-size: 2.6rem;
+}
+
+.methode-intro {
+    font-size: 1.1rem;
+    color: var(--texte-discret, #5f6b63);
+}
+
+.methode-encart {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 28px 0 32px;
+}
+
+.methode-encart p {
+    margin: 0;
+}
+
+.methode-grille {
+    display: grid;
+    grid-template-columns: 224px 1fr;
+    gap: 48px;
+    align-items: start;
+}
+
+.methode-sommaire {
+    position: sticky;
+    top: 24px;
+    padding: 20px;
+    border-radius: 8px;
+    background: var(--beige, #ede8dd);
+}
+
+.methode-sommaire-titre {
+    margin: 0 0 12px;
+    font-weight: 600;
+    font-size: 1.05rem;
+}
+
+.methode-sommaire ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.methode-sommaire li a {
+    display: block;
+    padding: 10px 0;
+    color: var(--vert, #22543d);
+    text-decoration: none;
+}
+
+.methode-sommaire li a:hover {
+    text-decoration: underline;
+}
+
+.methode-texte section {
+    margin-bottom: 36px;
+    scroll-margin-top: 24px;
+}
+
+.methode-texte h2 {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 1.5rem;
+}
+
+.methode-texte h2 .icone {
+    width: 26px;
+    height: 26px;
+    color: var(--vert, #22543d);
+}
+
+.methode-exemple {
+    color: var(--texte-discret, #5f6b63);
+}
+
+.methode-texte .encart-alerte {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.methode-texte .encart-alerte p {
+    margin: 0;
+}
+
+.methode-bientot {
+    padding: 14px 16px;
+    border-radius: 6px;
+    background: var(--gris-fond, #ecede8);
+    color: var(--texte-discret, #5f6b63);
+}
+
+.methode-bientot p {
+    margin: 4px 0;
+}
+
+.methode-bientot-titre {
+    font-weight: 600;
+}
+
+.methode-sources {
+    padding: 24px 20px;
+}
+
+.methode-sources h2 {
+    margin-top: 0;
+}
+
+.methode-source-nom {
+    font-weight: 500;
+}
+
+@media (max-width: 760px) {
+    .methode-grille {
+        grid-template-columns: 1fr;
+        gap: 24px;
+    }
+
+    .methode-sommaire {
+        position: static;
+    }
+
+    .methode h1 {
+        font-size: 2rem;
+    }
+
+    .etat {
+        padding: 0 16px 24px;
+    }
+}
+
+/* ---------- Pied de page ---------- */
+
+.pied {
+    background: var(--beige, #ede8dd);
+    color: var(--texte, #22382d);
+}
+
+.pied-contenu {
+    max-width: 1040px;
+    margin: 0 auto;
+    padding: 24px 16px;
+}
+
+.pied-contenu p {
+    margin: 6px 0;
+}
+
+.pied-discret {
+    color: var(--texte-discret, #5f6b63);
+}
+
+.pied-rgpd {
+    font-size: 0.9rem;
+}
+
+.pied a {
+    color: var(--vert, #22543d);
+}

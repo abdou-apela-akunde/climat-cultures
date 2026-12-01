@@ -1,0 +1,6 @@
+# Le dépôt est cloné sous www/ : on interdit tout ce qui n'est pas public/. Le plus sûr reste de pointer la racine du site sur public/.
+Options -Indexes
+<FilesMatch "^\.(env|git)">
+  Require all denied
+</FilesMatch>
+RedirectMatch 404 /\.git
