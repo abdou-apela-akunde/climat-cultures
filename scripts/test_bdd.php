@@ -8,7 +8,7 @@ declare(strict_types=1);
  */
 require __DIR__ . '/lib/db.php';
 require __DIR__ . '/lib/simulation.php';
-charger_env(dirname(__DIR__) . '/.env');
+charger_env_auto();
 
 if (getenv('DB_TEST_NAME') === false) { echo "IGNORÉ : pas de base de test (DB_TEST_HOST / NAME / USER / PASS).\n"; exit(3); }
 $nom = (string) getenv('DB_TEST_NAME');

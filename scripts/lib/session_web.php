@@ -1,18 +1,10 @@
 <?php
 declare(strict_types=1);
 /** Aides web communes (DEV-A) : .env, session, jeton CSRF, cache. Ne définit PAS e() ni nombre() : ils sont dans App/vues/outils.php (DEV-B). */
-require_once __DIR__ . '/db.php';
+require_once __DIR__ . '/db.php';   // charger_env_auto() est dans db.php
 require_once __DIR__ . '/simulation.php';
 require_once __DIR__ . '/resultat.php';
 
-/** Charge .env : à la racine du dépôt, sinon deux niveaux au-dessus (~/.env quand le dépôt est dans ~/www/). */
-function charger_env_auto(): void
-{
-    $racine = dirname(__DIR__, 2);
-    foreach ([$racine . '/.env', dirname($racine, 2) . '/.env'] as $f) {
-        if (is_file($f)) { charger_env($f); return; }
-    }
-}
 
 /** Démarre la session PHP et renvoie l'identifiant de session de calcul (32 hexadécimaux). */
 function demarrer_session(): string

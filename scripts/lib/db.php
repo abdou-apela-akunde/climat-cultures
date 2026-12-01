@@ -20,6 +20,15 @@ function charger_env(string $chemin): void
     }
 }
 
+/** Charge .env : à la racine du dépôt, sinon deux niveaux au-dessus (~/.env quand le dépôt est dans ~/www/). */
+function charger_env_auto(): void
+{
+    $racine = dirname(__DIR__, 2);
+    foreach ([$racine . '/.env', dirname($racine, 2) . '/.env'] as $f) {
+        if (is_file($f)) { charger_env($f); return; }
+    }
+}
+
 /** Ouvre une connexion PDO MariaDB. $prefixe = 'DB' (réelle) ou 'DB_TEST' (base de test). */
 function connexion_bdd(string $prefixe = 'DB'): PDO
 {
