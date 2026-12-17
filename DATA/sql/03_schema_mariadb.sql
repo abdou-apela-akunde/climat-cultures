@@ -66,7 +66,7 @@ CREATE TABLE Dim_Culture (
   statut_source            VARCHAR(20) NOT NULL DEFAULT 'non_renseignee',
   PRIMARY KEY (id_culture),
   UNIQUE KEY uq_culture_nom (nom),
-  CONSTRAINT ck_culture_statut CHECK (statut_source IN ('non_renseignee','a_verifier','verifiee'))
+  CONSTRAINT ck_culture_statut CHECK (statut_source IN ('non_renseignee','a_verifier','verifie'))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 CREATE TABLE Dim_Temps (
