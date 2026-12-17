@@ -1,3 +1,5 @@
+> ⚠️ **Archive du jalon 1 (version 1.0.0, écrite pour SQLite), périmée.** La version de référence est `Docs/Conception/CONTRAT-INTERFACE.md`. Ne pas modifier ce fichier.
+
 # Contrat d'interface DEV ↔ DATA
 
 > Version **1.0.0** — 15/10/2026 — Équipe 7. Tout changement passe par une Pull Request relue par un membre de **chaque** pôle, et augmente le numéro de version (MAJEUR si un champ change de sens ou disparaît, MINEUR si on ajoute un champ, CORRECTIF pour une précision de texte).
