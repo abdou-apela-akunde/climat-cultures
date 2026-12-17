@@ -55,6 +55,8 @@ Règles : une branche par sujet, une Pull Request relue par au moins un autre me
 | 01/12 | Abdelwadoud ALLOUNE (DEV-B) | Bouton « Effacer mes données » sur la page de résultat (la route serveur existe, le formulaire est fourni dans `LISEZ-MOI-RACCORDEMENT.md`) | À faire (sprint suivant) | |
 | 01/12 | Marie-Chrislaine ETAMANDO (DATA 3) | Pull Requests #2 et #3 : à relire et à résumer ici par leur auteure | À compléter | GitHub |
 | 01/12 | Aicha DABO (DATA 2) | Confirmer le plafond à 30 °C des degrés-jours du maïs (convention ARVALIS base 6-30 °C, non appliqué dans `indicateurs.php`) | À faire | `Docs/Analyse/DATA1_sources_MVP.md` |
+| 17/12 | Marie-Chrislaine ETAMANDO (DATA 3) | Contrat d'interface 1.2.0 proposé (plafond en colonne, verdict et motifs, flux D multi-modèles) ; requête Q7 (fourchette entre modèles, verdict le plus prudent) ; Q1 à Q5 filtrées par `id_session` ; script `05_t_plafond_c.sql` ; testés sur une base MariaDB locale avec un jeu d'essai | Fait, relecture DATA 2 et DEV attendue (PR #6) | `Docs/Conception/CONTRAT-INTERFACE.md`, `DATA/requetes_etoile.sql`, `DATA/sql/05_t_plafond_c.sql` |
+| 17/12 | Marie-Chrislaine ETAMANDO (DATA 3) | Exécuter `05_t_plafond_c.sql` sur AlwaysData après le merge | À faire | |
 
 ## Décisions
 | Date | Décision | Pourquoi |
@@ -73,6 +75,8 @@ Règles : une branche par sujet, une Pull Request relue par au moins un autre me
 | 01/12 | Les pages sont dans `App/public` (vues de DEV-B) ; le dossier provisoire `public/` est abandonné. DEV-A fournit les données par `pont_vues.php` | Un seul jeu de vues ; le serveur s'adapte aux vues et ne les modifie pas |
 | 01/12 | Le statut des seuils reste `a_verifier` tant que l'équipe ne les a pas validés ; la page affiche « à vérifier » ou « non sourcé » avec la source | Vérification documentaire d'Amina faite, validation métier de l'équipe pas encore faite |
 | 01/12 | Le `.env` vit dans `~/` (hors du dossier du site) ; les scripts et les pages le cherchent dans le dépôt puis dans `~/` | La clé et les mots de passe ne doivent jamais être dans le dossier servi ni dans Git |
+| 17/12 | Plafond des degrés-jours stocké dans `Dim_Culture.t_plafond_c` (`NULL` = sans plafond), pas codé en dur | Un seuil agronomique est une donnée sourcée du référentiel ; le calcul reste générique pour toutes les cultures (décision de Marie, DATA 3) |
+| 17/12 | Plusieurs modèles : on affiche le verdict le plus prudent, avec la mention « les modèles divergent » et le détail par modèle ; `NULL` si un modèle n'a pas de verdict | Ne jamais annoncer « favorable » quand un modèle dit le contraire ou ne dit rien (décision de Marie, DATA 3) |
 
 ## Problèmes et risques
 | Date | Problème | Action |
