@@ -55,6 +55,7 @@ Règles : une branche par sujet, une Pull Request relue par au moins un autre me
 | 01/12 | Abdelwadoud ALLOUNE (DEV-B) | Bouton « Effacer mes données » sur la page de résultat (la route serveur existe, le formulaire est fourni dans `LISEZ-MOI-RACCORDEMENT.md`) | À faire (sprint suivant) | |
 | 01/12 | Marie-Chrislaine ETAMANDO (DATA 3) | Pull Requests #2 et #3 : #2 (suivi et journal d'équipe) et #3 (schéma MariaDB et note de décisions DATA 3). Leur contenu est arrivé sur `dev` par le merge de `sprint1-serveur` du 01/12 (`DATA/sql/03_schema_mariadb.sql`, `Docs/Conception/DECISIONS-DATA3.md`, `J2-conception-DATA3.md`, `SUIVI.md`) ; le journal IA de Marie est déposé dans son dépôt individuel | Fait le 17/12 : les deux PR sont fermées sans merge, car remplacées | GitHub, PR #2 et #3 |
 | 01/12 | Aicha DABO (DATA 2) | Confirmer le plafond à 30 °C des degrés-jours du maïs (convention ARVALIS base 6-30 °C, non appliqué dans `indicateurs.php`) | À faire | `Docs/Analyse/DATA1_sources_MVP.md` |
+| 19/12 | Amina DJAYJI (DATA 1 | Proposition de périodes culturales pour le maïs et la vigne. Période du blé reportée en raison d'une adaptation nécessaire du calcul.| Fait | DATA/sql/DATA1_periodes_cultures.sql |
 
 ## Décisions
 | Date | Décision | Pourquoi |
