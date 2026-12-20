@@ -1,7 +1,7 @@
 # Modèle de données — schéma en étoile (J2)
 
 > Pôle DATA — Équipe 7. Version 1.0 du 15/10/2026. **Proposition de travail à valider à 5** : les points marqués ⚠ s'écartent d'une contribution J1 ou restent ouverts.
-> Script : `DATA/creation_bdd.sql`. Requêtes : `DATA/requetes_etoile.sql`. Tests : `scripts/test_bdd.php`.
+> Scripts (MariaDB, à exécuter dans l'ordre) : `DATA/sql/03_schema_mariadb.sql`, `DATA/sql/04_data1_ref_source_seuil.sql`, `DATA/sql/05_t_plafond_c.sql`, `DATA/sql/06_migration_statut_olivier.sql`, `DATA/sql/DATA1_periodes_cultures.sql` ; contrôle : `DATA/tests/controle_dim_culture.sql` (0 ligne attendue). Requêtes : `DATA/requetes_etoile.sql`. Tests : `scripts/test_bdd.php`.
 
 ## 1. Principe
 
