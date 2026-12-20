@@ -1,8 +1,8 @@
 # Contrat d'interface DEV ↔ DATA
 
-> Version **1.2.0** — 17/12/2026 — Équipe 7 — **proposée : relecture attendue par DATA 2 (règle du verdict, plafond) et par un membre DEV (flux D)**. Remplace la 1.1.0 (relue côté DATA le 17/12). Tout changement passe par une Pull Request relue par un membre de **chaque** pôle, et augmente le numéro de version (MAJEUR si un champ change de sens ou disparaît, MINEUR si on ajoute un champ, CORRECTIF pour une précision de texte).
+> Version **1.2.0** — 20/12/2026 — Équipe 7 — **relue côté DATA (Marie-Chrislaine ETAMANDO, DATA 3) et côté DEV (Abdou, 20/12)**. Remplace la 1.1.0. Tout changement passe par une Pull Request relue par un membre de **chaque** pôle, et augmente le numéro de version (MAJEUR si un champ change de sens ou disparaît, MINEUR si on ajoute un champ, CORRECTIF pour une précision de texte).
 >
-> **Historique** — 1.2.0 (17/12, sprint 2, MINEURE : champs ajoutés, aucun ne change de sens) : colonne `t_plafond_gdd_c` dans `Dim_Culture` ; fonctions `evaluer_verdict`, `attribuer_verdict` et `agreger_modeles` (`scripts/lib/verdict.php`, DATA 2) ; flux D, incertitude entre modèles et verdict affiché le plus prudent ; lectures filtrées par `id_session` dans `requetes_etoile.sql`.
+> **Historique** — 1.2.0 (17/12, sprint 2, MINEURE : champs ajoutés, aucun ne change de sens) : colonne `t_plafond_gdd_c` dans `Dim_Culture` ; règle du verdict et ses sorties (implémentation à choisir, voir §2) ; flux D, incertitude entre modèles et verdict affiché le plus prudent ; lectures filtrées par `id_session` dans `requetes_etoile.sql`.
 > **Historique** — 1.0.0 (15/10) : version initiale, écrite pour SQLite. 1.1.0 (25/11) : base MariaDB, identifiant de session `id_session` (champ ajouté), horizons et verdicts précisés, règle du seuil de gel écrite. Aucun champ des flux A et B ne change de sens. Le 17/12, chaque règle a été comparée au code de `dev` (`simulation.php`, `session_web.php`, `purger.php`, `OpenMeteoClient.php`, `indicateurs.php`, `03_schema_mariadb.sql`) : conforme. Ce fichier est la **seule** version de référence ; `Docs/Analyse/CONTRAT-INTERFACE.md` est l'archive du jalon 1.
 
 ## 1. Flux A — DEV → DATA : la série climatique
@@ -41,7 +41,7 @@ Règles de calcul (choix de travail, à confirmer par DATA 2) :
 - `Tmoy = (t_max + t_min) / 2`.
 - **Décision du 25/11/2026 (seuil de gel).** Jour de gel : `t_min < seuil_gel_c` (strict). Jour de stress : `t_max > seuil_stress_thermique_c` (strict). Un jour exactement au seuil n'est pas compté ; le cas est couvert par le test `TEST_D_SEUIL_EXACT`. Choix de travail de DEV et DATA 3 ; **à confirmer par DATA 2** (si la règle change, modifier `calculer_periode`, `resultats_attendus.csv` et ce paragraphe, avec une nouvelle version).
 - GDD : somme de `max(0, Tmoy − t_base_c)`.
-- **Plafond (1.2.0, décision DATA 3 du 17/12).** `Dim_Culture.t_plafond_gdd_c` (°C) : `NULL` = pas de plafond ; 30 pour le maïs grain (convention ARVALIS « base 6–30 °C », sourcée dans `Ref_Source_Seuil`, statut `a_verifier`). Le plafond est une **donnée du référentiel**, jamais une constante du code. Application (DATA 2, 18/12) : `t_min` et `t_max` sont plafonnées avant la moyenne dans `calculer_periode` ; testé dans `scripts/test_verdict.php`. Plancher de 6 °C : à vérifier dans le document ARVALIS (si oui, passer en 1.2.1).
+- **Plafond (1.2.0, décision DATA 3 du 17/12).** `Dim_Culture.t_plafond_gdd_c` (°C) : `NULL` = pas de plafond ; 30 pour le maïs grain (convention ARVALIS « base 6–30 °C », sourcée dans `Ref_Source_Seuil`, statut `a_verifier`). Le plafond est une **donnée du référentiel**, jamais une constante du code. **État au 20/12 : la colonne existe en base (script `05`), mais aucun calcul de `dev` ne l'applique ; le plafond n'a donc aucun effet sur les résultats affichés.** Méthode proposée par DATA 2 (plafonner `t_min` et `t_max` avant la moyenne), non intégrée ; plancher de 6 °C à vérifier dans le document ARVALIS.
 - Bilan hydrique : somme de `precip − ET0`, ET0 de Hargreaves (latitude de la **commune**, jour de l'année).
 - Valeur manquante : le jour est ignoré pour l'indicateur qui en a besoin et compté dans `nb_jours_manquants`.
 - Seuil `NULL` dans le référentiel : l'indicateur vaut `null`, jamais 0.
@@ -50,19 +50,14 @@ Règles de calcul (choix de travail, à confirmer par DATA 2) :
 
 ### Verdict (1.2.0)
 
-| Fonction | Entrée | Sortie |
-|---|---|---|
-| `evaluer_verdict(array $ligne, array $culture, array $params = [])` | une ligne de `calculer_horizon` (un horizon, un modèle) et la ligne de `Dim_Culture` | `['verdict' => 'favorable' \| 'a_surveiller' \| 'defavorable' \| null, 'motifs' => string[], 'niveaux' => ['gdd' => ?int, 'gel' => ?int, 'stress' => ?int, 'eau' => ?int]]` |
-| `attribuer_verdict(array $ligne, array $culture)` | idem | le verdict seul, pour `Fact_Indicateur.verdict` |
-| `agreger_modeles(array $verdicts)` | `nom_modele => verdict` des modèles validés | `['verdict' => ?string, 'incertitude' => 'faible' \| 'moyenne' \| 'forte' \| 'non_evaluable', 'motif' => ?string]` |
+- Valeurs de `Fact_Indicateur.verdict` : `favorable`, `a_surveiller`, `defavorable` (contrainte `CHECK`), ou `NULL` = verdict non attribuable.
+- Règle (DATA 2, `REGLE-VERDICT.md`) : critères `gdd`, gel, stress thermique ; eau désactivée tant que l'ET0 n'est pas vérifiée. Chaque critère reçoit un niveau 0 (ok), 1 (à surveiller), 2 (défavorable) ou `null` (non évaluable, jamais compté comme ok). Verdict = le pire niveau des critères évalués. Refus (`NULL`) si seuils non sourcés, période de culture absente, données ou critères insuffisants.
+- Les seuils de décision sont des **conventions d'équipe**, pas des données agronomiques sourcées : la page « Méthode » le dit.
+- Seul `verdict` est stocké. Les motifs (codes stables traduits par la vue) **ne sont pas stockés** : ils se recalculent à l'affichage à partir des indicateurs stockés et des seuils. Aucun changement de schéma.
+- Plusieurs modèles : règle du flux D (§3 ter), verdict le plus prudent, `NULL` si un modèle validé n'a pas de verdict.
+- **État au 20/12 : aucune fonction de calcul du verdict n'est sur `dev`.** Deux implémentations sont proposées : DATA 2 (`evaluer_verdict`, `attribuer_verdict`, `agreger_modeles`, avec `test_verdict.php`) et DEV (`verdict_modele`, `verdict_global`). L'équipe choisit celle qui devient `scripts/lib/verdict.php` ; le contrat passera alors en 1.2.1 avec ses signatures exactes. D'ici là, `Fact_Indicateur.verdict` reste `NULL`.
 
-- Code : `scripts/lib/verdict.php` ; règle et seuils : `Docs/Conception/REGLE-VERDICT.md` (DATA 2). Niveaux : 0 = ok, 1 = à surveiller, 2 = défavorable, `null` = critère non évaluable (jamais compté comme ok). Verdict = le pire niveau des critères évalués.
-- Motifs : codes stables que la vue traduit (`GDD_LIMITE`, `GDD_INSUFFISANT`, `GEL_POSSIBLE`, `GEL_FREQUENT`, `STRESS_POSSIBLE`, `STRESS_FREQUENT`, `EAU_LIMITE`, `EAU_DEFICITAIRE`, `SEUILS_A_VERIFIER` ; refus : `SEUILS_NON_SOURCES`, `PERIODE_ABSENTE`, `DONNEES_INSUFFISANTES`, `CRITERES_INSUFFISANTS`).
-- Les seuils de décision (`VERDICT_PARAMS`) sont des **conventions d'équipe**, pas des données agronomiques sourcées : la page « Méthode » le dit.
-- `agreger_modeles` suit la règle du flux D (§3 ter) : verdict le plus prudent ; `NULL` si un modèle validé n'a pas de verdict.
-- Seul `verdict` est stocké dans `Fact_Indicateur`. Les motifs et niveaux **ne sont pas stockés** : ils se recalculent à l'affichage (fonction pure). Aucun changement de schéma.
-
-Contrat de test : `php scripts/test_indicateurs.php` et `php scripts/test_verdict.php` doivent rester à 0 KO. Les résultats attendus sont dans `DATA/tests/resultats_attendus.csv`.
+Contrat de test : `php scripts/test_indicateurs.php` doit rester à 0 KO (et le test du verdict, une fois l'implémentation choisie). Les résultats attendus sont dans `DATA/tests/resultats_attendus.csv`.
 
 ## 3. Flux C — écriture dans la base (MariaDB)
 

@@ -6,8 +6,9 @@
 -- constante du code. NULL = pas de plafond pour cette culture.
 -- Seul le maïs grain en a un : convention ARVALIS « base 6–30 °C »
 -- (déjà relevée par DATA 1 dans Docs/Analyse/DATA1_sources_MVP.md).
--- Application dans le calcul (DATA 2, 18/12) : t_min et t_max plafonnées avant la moyenne
--- (scripts/lib/indicateurs.php). Plancher de 6 °C : à vérifier dans le document ARVALIS.
+-- État au 20/12 : aucun calcul de dev n'applique encore cette colonne (effet nul sur les
+-- résultats). Méthode proposée par DATA 2 : plafonner t_min et t_max avant la moyenne.
+-- Plancher de 6 °C : à vérifier dans le document ARVALIS.
 -- Nom de colonne : t_plafond_gdd_c (celui du code de DATA 2), le fichier garde son nom.
 --
 -- À exécuter une fois sur AlwaysData, après 03 et 04. Rejouable sans erreur.
