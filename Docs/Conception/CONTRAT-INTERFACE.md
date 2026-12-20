@@ -51,7 +51,7 @@ Règles de calcul (choix de travail, à confirmer par DATA 2) :
 ### Verdict (1.2.0)
 
 - Valeurs de `Fact_Indicateur.verdict` : `favorable`, `a_surveiller`, `defavorable` (contrainte `CHECK`), ou `NULL` = verdict non attribuable.
-- Règle (DATA 2, `REGLE-VERDICT.md`) : critères `gdd`, gel, stress thermique ; eau désactivée tant que l'ET0 n'est pas vérifiée. Chaque critère reçoit un niveau 0 (ok), 1 (à surveiller), 2 (défavorable) ou `null` (non évaluable, jamais compté comme ok). Verdict = le pire niveau des critères évalués. Refus (`NULL`) si seuils non sourcés, période de culture absente, données ou critères insuffisants.
+- Règle (DATA 2, document `REGLE-VERDICT.md` livré avec son code, pas encore sur `dev`) : critères `gdd`, gel, stress thermique ; eau désactivée tant que l'ET0 n'est pas vérifiée. Chaque critère reçoit un niveau 0 (ok), 1 (à surveiller), 2 (défavorable) ou `null` (non évaluable, jamais compté comme ok). Verdict = le pire niveau des critères évalués. Refus (`NULL`) si seuils non sourcés, période de culture absente, données ou critères insuffisants.
 - Les seuils de décision sont des **conventions d'équipe**, pas des données agronomiques sourcées : la page « Méthode » le dit.
 - Seul `verdict` est stocké. Les motifs (codes stables traduits par la vue) **ne sont pas stockés** : ils se recalculent à l'affichage à partir des indicateurs stockés et des seuils. Aucun changement de schéma.
 - Plusieurs modèles : règle du flux D (§3 ter), verdict le plus prudent, `NULL` si un modèle validé n'a pas de verdict.
