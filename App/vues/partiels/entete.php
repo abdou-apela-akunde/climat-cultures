@@ -12,6 +12,7 @@ $page = $page ?? '';
     <link rel="stylesheet" href="css/etats.css">
 </head>
 <body>
+<a class="lien-evitement" href="#contenu">Aller au contenu</a>
 <header class="entete">
     <div class="entete-contenu">
         <a class="logo" href="index.php">
@@ -32,4 +33,4 @@ $page = $page ?? '';
         </nav>
     </div>
 </header>
-<main class="principal">
+<main id="contenu" class="principal" tabindex="-1">

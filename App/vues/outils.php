@@ -72,3 +72,60 @@ function fictif(): bool
 {
     return defined('DONNEES_FICTIVES') && DONNEES_FICTIVES;
 }
+
+// Fourchette des modèles : « 8 à 11 », une seule valeur si min = max,
+// ou « non disponible » si la fourchette est vide
+function fourchette($f, int $decimales = 0): string
+{
+    if (!is_array($f) || ($f['min'] ?? null) === null || ($f['max'] ?? null) === null) {
+        return 'non disponible';
+    }
+    $min = nombre($f['min'], $decimales);
+    $max = nombre($f['max'], $decimales);
+    return $min === $max ? $min : "$min à $max";
+}
+
+// Texte « selon 2 modèles » à partir du nombre de modèles
+function selon_modeles($n): string
+{
+    $n = (int) $n;
+    if ($n <= 0) {
+        return 'aucun modèle';
+    }
+    return $n === 1 ? 'selon 1 seul modèle' : "selon $n modèles";
+}
+
+// Libellé lisible d'un code de verdict
+function libelle_verdict(?string $code): string
+{
+    $libelles = [
+        'favorable' => 'Favorable',
+        'a_surveiller' => 'À surveiller',
+        'defavorable' => 'Défavorable',
+    ];
+    if ($code === null || $code === '') {
+        return 'non disponible';
+    }
+    return $libelles[$code] ?? $code;
+}
+
+// Les quatre indicateurs, avec leur nom et leur unité
+function liste_indicateurs(): array
+{
+    return [
+        'jours_gel' => ['nom' => 'Jours de gel', 'unite' => 'jours par an'],
+        'gdd' => ['nom' => 'Degrés-jours de croissance', 'unite' => '°C·jours par an'],
+        'jours_stress' => ['nom' => 'Jours de forte chaleur', 'unite' => 'jours par an'],
+        'bilan_hydrique' => ['nom' => 'Bilan hydrique', 'unite' => 'mm par an'],
+    ];
+}
+
+// Ecart horizon 2050 moins référence, avec son signe, ou « non disponible »
+function ecart($reference, $futur): string
+{
+    if ($reference === null || $futur === null || $reference === '' || $futur === '') {
+        return 'non disponible';
+    }
+    $d = round((float) $futur - (float) $reference);
+    return ($d > 0 ? '+' : '') . nombre($d);
+}

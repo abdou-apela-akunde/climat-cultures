@@ -39,21 +39,54 @@ function fictif_cultures(): array
     ];
 }
 
-// Seuils de gel par culture (valeurs de la base, non validées)
+// Seuils par culture (valeurs de la base, non validées).
+// La source ne couvre pas tous les seuils : ceux qu'elle ne couvre pas sont « non sourcé ».
+function fictif_seuils(string $culture): array
+{
+    $valeurs = [
+        "Blé tendre d'hiver" => ['gel' => -4, 'base' => 0, 'stress' => 30, 'source' => 'ARVALIS (mention pour t_base, autres paramètres à compléter)', 'couvre' => ['gdd']],
+        'Maïs grain' => ['gel' => 0, 'base' => 6, 'stress' => 35, 'source' => 'ARVALIS (mention pour t_base et GDD, autres paramètres à compléter)', 'couvre' => ['gdd']],
+        'Vigne (raisin de cuve)' => ['gel' => -2, 'base' => 10, 'stress' => 35, 'source' => 'IFV / INRAE (mention pour le seuil de gel)', 'couvre' => ['jours_gel']],
+    ];
+    $v = $valeurs[$culture] ?? ['gel' => null, 'base' => null, 'stress' => null, 'source' => null, 'couvre' => []];
+    $seuils = [];
+    foreach (['jours_gel' => 'gel', 'gdd' => 'base', 'jours_stress' => 'stress'] as $cle => $champ) {
+        // Le seuil de gel garde la source de la culture, comme au sprint 1
+        $source = ($cle === 'jours_gel' || in_array($cle, $v['couvre'], true)) ? $v['source'] : null;
+        $seuils[$cle] = [
+            'valeur' => $v[$champ],
+            'unite' => '°C',
+            'statut' => $source === null ? 'non sourcé' : 'à vérifier',
+            'source' => $source,
+        ];
+    }
+    return $seuils;
+}
+
+// Seuil de gel seul (clé « seuil » du sprint 1)
 function fictif_seuil(string $culture): array
 {
-    $seuils = [
-        "Blé tendre d'hiver" => ['valeur' => -4, 'source' => 'ARVALIS (mention pour t_base, autres paramètres à compléter)'],
-        'Maïs grain' => ['valeur' => 0, 'source' => 'ARVALIS (mention pour t_base et GDD, autres paramètres à compléter)'],
-        'Vigne (raisin de cuve)' => ['valeur' => -2, 'source' => 'IFV / INRAE (mention pour le seuil de gel)'],
-    ];
-    $s = $seuils[$culture] ?? ['valeur' => null, 'source' => null];
-    return [
-        'valeur' => $s['valeur'],
-        'unite' => '°C',
-        'statut' => $s['source'] === null ? 'non sourcé' : 'à vérifier',
-        'source' => $s['source'],
-    ];
+    return fictif_seuils($culture)['jours_gel'];
+}
+
+// Fourchette {min, max, n} d'une liste de valeurs, ou null si aucune valeur
+function fictif_fourchette(array $valeurs): ?array
+{
+    $valeurs = array_values(array_filter($valeurs, fn($v) => $v !== null));
+    if (count($valeurs) === 0) {
+        return null;
+    }
+    return ['min' => min($valeurs), 'max' => max($valeurs), 'n' => count($valeurs)];
+}
+
+// Moyenne d'une liste de valeurs, ou null si aucune valeur
+function fictif_moyenne(array $valeurs)
+{
+    $valeurs = array_filter($valeurs, fn($v) => $v !== null);
+    if (count($valeurs) === 0) {
+        return null;
+    }
+    return round(array_sum($valeurs) / count($valeurs), 1);
 }
 
 // Résultat fictif pour un couple commune x culture.
@@ -81,6 +114,9 @@ function fictif_resultat(string $codeInsee, string $nomCulture): ?array
     // Valeurs inventées mais stables : elles dépendent seulement de la commune et de la culture
     $gelRef = 20 + (($rang * 7 + $rangCulture * 5) % 30);
     $gelFutur = $gelRef - (6 + ($rang + $rangCulture) % 9);
+    $gddRef = 1500 + $rang * 40 - $rangCulture * 300;
+    $stressRef = 2 + $rang % 8;
+    $bilanRef = -150 - $rang * 15;
     $manquantsRef = 0;
     $manquantsFutur = 0;
 
@@ -91,11 +127,67 @@ function fictif_resultat(string $codeInsee, string $nomCulture): ?array
         $manquantsFutur = 12;
     }
 
-    // Cas pour tester l'affichage d'une valeur absente : Briançon, vigne
+    // Deux modèles : le second voit un peu moins de gel et un peu plus de chaleur
+    $modeles = [];
+    foreach (['MRI_AGCM3_2_S' => 0, 'CMCC_CM2_VHR4' => 1] as $nom => $k) {
+        $futur = [
+            'jours_gel' => $gelFutur === null ? null : $gelFutur - 3 * $k,
+            'gdd' => $gddRef + 180 + 90 * $k,
+            'jours_stress' => $stressRef + 4 + 3 * $k,
+            'bilan_hydrique' => $bilanRef - 60 - 40 * $k,
+        ];
+        $modeles[] = [
+            'nom' => $nom,
+            'periodes' => [
+                'reference' => [
+                    'jours_gel' => $gelRef + $k,
+                    'gdd' => $gddRef + 20 * $k,
+                    'jours_stress' => $stressRef + $k,
+                    'bilan_hydrique' => $bilanRef - 10 * $k,
+                ],
+                'horizon_2050' => $futur,
+            ],
+            'verdict' => $k === 0 ? 'favorable' : 'a_surveiller',
+        ];
+    }
+
+    // Cas pour tester une valeur absente : Briançon, vigne (le bilan hydrique manque aussi)
     if ($codeInsee === '05023' && $rangCulture === 2) {
         $gelFutur = null;
         $manquantsFutur = 410;
+        foreach ($modeles as $m => $modele) {
+            $modeles[$m]['periodes']['horizon_2050']['jours_gel'] = null;
+            $modeles[$m]['periodes']['horizon_2050']['bilan_hydrique'] = null;
+        }
     }
+
+    // Moyenne et fourchette des modèles pour chaque indicateur
+    $indicateurs = ['jours_gel', 'gdd', 'jours_stress', 'bilan_hydrique'];
+    $moyennes = [];
+    $fourchette = [];
+    foreach ($indicateurs as $ind) {
+        $diffs = [];
+        foreach (['reference', 'horizon_2050'] as $per) {
+            $liste = array_map(fn($m) => $m['periodes'][$per][$ind], $modeles);
+            $moyennes[$per][$ind] = fictif_moyenne($liste);
+            $fourchette[$ind][$per] = fictif_fourchette($liste);
+        }
+        foreach ($modeles as $m) {
+            $a = $m['periodes']['reference'][$ind];
+            $b = $m['periodes']['horizon_2050'][$ind];
+            $diffs[] = ($a === null || $b === null) ? null : $b - $a;
+        }
+        $fourchette[$ind]['difference'] = fictif_fourchette($diffs);
+    }
+
+    // Erreur d'un troisième modèle, pour tester l'affichage : Strasbourg
+    $erreurs = [];
+    if ($codeInsee === '67482') {
+        $erreurs['EC_Earth3P_HR'] = "Ce modèle n'a renvoyé aucune valeur pour cette commune.";
+    }
+
+    $ref = $moyennes['reference'];
+    $fut = $moyennes['horizon_2050'];
 
     return [
         'commune' => $commune,
@@ -103,20 +195,42 @@ function fictif_resultat(string $codeInsee, string $nomCulture): ?array
         'periodes' => [
             'reference' => [
                 'libelle' => 'Période de référence (1990-2019)',
-                'jours_gel' => $gelRef,
+                'jours_gel' => $ref['jours_gel'],
+                'gdd' => $ref['gdd'],
+                'jours_stress' => $ref['jours_stress'],
+                'bilan_hydrique' => $ref['bilan_hydrique'],
                 'nb_annees_valides' => 30,
                 'nb_jours_manquants' => $manquantsRef,
             ],
             'horizon_2050' => [
                 'libelle' => 'Horizon 2050 (2020-2049)',
-                'jours_gel' => $gelFutur,
+                'jours_gel' => $fut['jours_gel'],
+                'gdd' => $fut['gdd'],
+                'jours_stress' => $fut['jours_stress'],
+                'bilan_hydrique' => $fut['bilan_hydrique'],
                 'nb_annees_valides' => $gelFutur === null ? 0 : 30,
                 'nb_jours_manquants' => $manquantsFutur,
             ],
         ],
-        'difference_jours_gel' => ($gelRef === null || $gelFutur === null) ? null : $gelFutur - $gelRef,
+        'difference_jours_gel' => ($ref['jours_gel'] === null || $fut['jours_gel'] === null) ? null : round($fut['jours_gel'] - $ref['jours_gel'], 1),
         'donnees_incompletes' => ($manquantsRef + $manquantsFutur) > 0,
         'seuil' => fictif_seuil($nomCulture),
         'verdict' => null,
+        'nb_modeles' => count($modeles),
+        'modeles' => $modeles,
+        'fourchette' => $fourchette,
+        'seuils' => fictif_seuils($nomCulture),
+        'verdict_detail' => [
+            'code' => 'a_surveiller',
+            'libelle' => 'À surveiller',
+            'indicatif' => true,
+            'accord_modeles' => false,
+            'justification' => [
+                'Moins de jours de gel à l\'horizon 2050 selon les deux modèles.',
+                'Plus de jours de forte chaleur, surtout avec le second modèle.',
+                'Le bilan hydrique baisse : la culture pourrait manquer d\'eau en été.',
+            ],
+        ],
+        'erreurs_modeles' => $erreurs,
     ];
 }

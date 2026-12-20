@@ -68,9 +68,16 @@ h2 { font-size: 1.4rem; margin: 0 0 4px; }
 .bouton:hover { background: var(--vert-fonce); }
 .bouton-large { width: 100%; }
 
-a:focus-visible, button:focus-visible, select:focus-visible {
+a:focus-visible, button:focus-visible, select:focus-visible, input:focus-visible, main:focus-visible {
     outline: 3px solid var(--vert); outline-offset: 2px;
 }
+
+/* Lien d'évitement : visible seulement quand il reçoit le focus clavier */
+.lien-evitement {
+    position: absolute; left: 16px; top: -60px; z-index: 10;
+    padding: 10px 16px; background: var(--vert); color: var(--blanc); font-weight: 600; border-radius: 6px;
+}
+.lien-evitement:focus { top: 12px; }
 
 /* Textes */
 .surtitre { color: var(--vert); font-weight: 600; text-transform: uppercase; letter-spacing: .02em; font-size: .9rem; margin: 24px 0 8px; }
@@ -109,22 +116,17 @@ a:focus-visible, button:focus-visible, select:focus-visible {
 .recap-lieu { font-weight: 700; }
 .recap-detail { color: var(--texte-doux); font-size: .9rem; }
 
-/* Résultat : graphique en barres */
-.graphique {
-    display: flex; justify-content: space-around; align-items: flex-end;
-    height: 220px; margin: 24px 0 16px; border-bottom: 1px solid var(--bordure);
-    padding-bottom: 32px; position: relative;
-}
-.graphique-colonne {
-    width: 30%; height: 100%; display: flex; flex-direction: column;
-    justify-content: flex-end; align-items: center; position: relative;
-}
-.graphique-valeur { font-weight: 700; font-size: 1.2rem; margin-bottom: 6px; }
-.graphique-vide { color: var(--texte-doux); font-style: italic; margin-bottom: 8px; }
-.graphique-nom { position: absolute; bottom: -30px; font-size: .9rem; white-space: nowrap; }
-.barre { display: block; width: 50%; max-width: 64px; min-height: 2px; }
-.barre-ref { background: var(--gris-barre); }
-.barre-futur { background: var(--vert); }
+/* Résultat : graphiques SVG (barre = moyenne, trait = fourchette) */
+.graphique { margin: 16px 0 20px; }
+.graphique svg { display: block; width: 100%; height: auto; max-width: 720px; }
+.graphique text { font-size: 14px; fill: var(--texte); }
+.graphique .graphique-vide { fill: var(--texte-doux); font-style: italic; }
+.graphique .graphique-valeur { font-weight: 700; }
+.graphique-axe { stroke: var(--texte-doux); stroke-width: 1; }
+.graphique-barre-ref { fill: var(--gris-barre); }
+.graphique-barre-futur { fill: var(--vert); }
+.graphique-fourchette { stroke: var(--texte); stroke-width: 2; }
+.graphique figcaption { margin-top: 4px; }
 
 /* Résultat : tableau */
 .tableau { width: 100%; border-collapse: collapse; border: 1px solid var(--bordure); font-size: .95rem; }
@@ -133,6 +135,16 @@ a:focus-visible, button:focus-visible, select:focus-visible {
 .tableau tbody th { font-weight: 400; }
 .tableau .nombre { text-align: right; font-weight: 600; }
 .tableau .absent { color: var(--texte-doux); font-weight: 400; font-style: italic; }
+.tableau .fourchette { display: block; color: var(--texte-doux); font-weight: 400; font-size: .85rem; }
+.tableau .note { font-size: .85rem; }
+.tableau + .tableau, .carte h3 + .tableau { margin-top: 8px; }
+
+/* Résultat : verdict, sous-titres et listes */
+.carte h3 { font-size: 1.05rem; margin: 24px 0 4px; }
+.liste { margin: 12px 0 0; padding-left: 20px; }
+.liste li { margin-bottom: 4px; }
+.encart-alerte p, .encart-alerte ul { margin: 0; }
+.encart-alerte ul { padding-left: 20px; }
 
 /* Résultat : seuil utilisé */
 .seuil { margin-top: 20px; padding: 16px; background: var(--fond); border-radius: var(--rayon); }
