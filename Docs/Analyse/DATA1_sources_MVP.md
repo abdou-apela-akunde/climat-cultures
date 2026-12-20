@@ -20,3 +20,15 @@
 - La valeur 1600 °C.j correspond ici au repère G0 jusqu'à 35 % d'humidité du grain. Ne pas la décrire comme la somme jusqu'à 32 %.
 - Le seuil de gel de la vigne dépend du stade végétatif et de l'humidité. Si l'application l'applique toute l'année, cette simplification doit être explicitement signalée.
 - Les lignes restent `a_verifier` dans la base conformément au suivi du projet : la vérification documentaire ne remplace pas l'exécution SQL ni la validation métier de l'équipe.
+
+## Périodes culturales proposées
+
+Les périodes suivantes sont des fenêtres indicatives. Elles restent à vérifier et ne constituent pas des dates universelles.
+
+| Culture | Début | Fin | Statut |
+|---|---|---|---|
+| Maïs grain | 01/04 | 01/11 | a_verifier |
+| Vigne (raisin de cuve) | 01/03 | 30/11 | a_verifier |
+| Blé tendre d'hiver | En attente | En attente | a_verifier |
+
+La période du blé traverse deux années civiles. Le calcul actuel ne gérant pas correctement ce cas, son intégration est reportée en attendant une adaptation.
