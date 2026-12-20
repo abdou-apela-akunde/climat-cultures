@@ -24,6 +24,21 @@ $d2 = adapter_resultat(forme_resultat($commune, $culture, 'M', [$l('reference', 
 t('valeur absente : NULL conservé (jamais 0), bandeau incomplet, seuil non sourcé', $d2['periodes']['horizon_2050']['jours_gel'] === null && $d2['donnees_incompletes'] === true && $d2['seuil']['statut'] === 'non sourcé');
 t('affichage : NULL → « non disponible »', nombre($d2['periodes']['horizon_2050']['jours_gel']) === 'non disponible');
 
+echo "PLUSIEURS MODÈLES\n";
+$lm = fn($gelRef, $gelFut) => [$l('reference', (string) $gelRef, 0), $l('horizon_2050', (string) $gelFut, 0)];
+$rA = forme_resultat($commune, $culture, 'MRI_AGCM3_2_S', $lm(16.7, 11.3), $src);
+$rB = forme_resultat($commune, $culture, 'EC_Earth3P_HR', $lm(15.0, 8.0), $src);
+$a = agreger_resultats(['MRI_AGCM3_2_S' => $rA, 'EC_Earth3P_HR' => $rB]);
+t('deux modèles : moyenne des jours de gel en référence', abs($a['periodes']['reference']['jours_gel'] - 15.85) < 1e-9);
+t('fourchette 2050 : de 8,0 à 11,3', $a['fourchette']['jours_gel']['horizon_2050']['min'] === 8.0 && $a['fourchette']['jours_gel']['horizon_2050']['max'] === 11.3);
+t('fourchette de l\'écart : de −7,0 à −5,4', abs($a['fourchette']['jours_gel']['difference']['min'] + 7.0) < 1e-9 && abs($a['fourchette']['jours_gel']['difference']['max'] + 5.4) < 1e-9);
+t('chaque modèle garde ses propres valeurs', count($a['modeles']) === 2 && $a['modeles'][1]['nom'] === 'EC_Earth3P_HR' && $a['modeles'][1]['periodes']['horizon_2050']['jours_gel'] === 8.0);
+t('verdict : phrase pour les vues anciennes + détail justifié', is_string($a['verdict']) && $a['verdict_detail']['accord_modeles'] === true && count($a['verdict_detail']['justification']) >= 3);
+t('seuils « à vérifier » : verdict indicatif', $a['verdict_detail']['indicatif'] === true && str_contains($a['verdict'], 'indicatif'));
+t('forme du sprint 1 conservée (periodes, seuil, difference_jours_gel)', isset($a['periodes']['reference']['libelle'], $a['seuil']['valeur']) && abs($a['difference_jours_gel'] + 6.2) < 1e-6);
+$un = agreger_resultats(['MRI_AGCM3_2_S' => $rA], ['EC_Earth3P_HR' => 'Ce modèle n\'a pas de données pour cette commune.']);
+t('un seul modèle répond : affichage possible, erreur du second signalée', $un['nb_modeles'] === 1 && isset($un['erreurs_modeles']['EC_Earth3P_HR']) && $un['fourchette']['jours_gel']['horizon_2050']['min'] === $un['fourchette']['jours_gel']['horizon_2050']['max']);
+
 echo "VUE DE RÉSULTAT RÉELLE (DEV-B)\n";
 $donnees = $d; $csrf = 'x'; $vues = $racine . '/App/vues';
 ob_start(); include $vues . '/resultat.php'; $html = ob_get_clean();

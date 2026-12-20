@@ -54,6 +54,11 @@ function forme_resultat(array $commune, array $culture, string $modele, array $l
         'difference_jours_gel' => ($ref === null || $fut === null) ? null : $fut - $ref,
         'donnees_incompletes' => $incomplet,
         'seuils' => $seuils,
+        'parametres_culture' => [
+            'gdd_maturite_cj' => ($culture['gdd_maturite_cj'] ?? null) === null ? null : (float) $culture['gdd_maturite_cj'],
+            'periode_debut_mmjj' => $culture['periode_debut_mmjj'] ?? null,
+            'periode_fin_mmjj' => $culture['periode_fin_mmjj'] ?? null,
+        ],
         'verdict' => null,   // règle d'attribution non définie (DATA 2) : jamais affiché tant qu'elle n'existe pas
     ];
 }
@@ -73,6 +78,12 @@ function modele_par_defaut(PDO $pdo): string
     $m = $pdo->query("SELECT nom_modele FROM Dim_Modele WHERE statut_test = 'valide' ORDER BY id_modele LIMIT 1")->fetchColumn();
     if ($m === false) { throw new RuntimeException('Aucun modèle validé dans Dim_Modele.'); }
     return (string) $m;
+}
+
+/** Noms des modèles au statut « valide » (au plus 3), dans l'ordre de la dimension. */
+function modeles_valides(PDO $pdo): array
+{
+    return array_map('strval', $pdo->query("SELECT nom_modele FROM Dim_Modele WHERE statut_test = 'valide' ORDER BY id_modele LIMIT 3")->fetchAll(PDO::FETCH_COLUMN));
 }
 
 /** Lit en base (requête préparée, filtrée par session) puis met en forme. */

@@ -6,6 +6,9 @@ $vues = __DIR__ . '/../vues';
 require_once $vues . '/outils.php';
 require_once __DIR__ . '/../../scripts/lib/pont_vues.php';
 
+require_once __DIR__ . '/../../scripts/lib/securite.php';
+
+envoyer_en_tetes_securite();
 charger_env_auto();
 $demo = getenv('APP_DEMO') === '1';   // démonstration sans base : données fictives de DEV-B
 if ($demo) {
@@ -33,13 +36,13 @@ function base(): ?PDO
     }
 }
 
-function indisponible(string $page): void
+function indisponible(string $page, ?string $message = null): void
 {
     http_response_code(503);
-    afficher('etats/indisponible.php', ['titre' => 'Service indisponible', 'page' => $page, 'message' => null]);
+    afficher('etats/indisponible.php', ['titre' => 'Service indisponible', 'page' => $page, 'message' => $message]);
 }
 
-$page = $_GET['page'] ?? 'accueil';
+$page = parametre($_GET, 'page', 30) ?: 'accueil';
 
 switch ($page) {
     case 'accueil':
@@ -61,14 +64,14 @@ switch ($page) {
             'page' => $page,
             'communes' => $communes,
             'cultures' => $cultures,
-            'communeChoisie' => $_GET['commune'] ?? '',
-            'cultureChoisie' => $_GET['culture'] ?? '',
+            'communeChoisie' => parametre($_GET, 'commune', 5),
+            'cultureChoisie' => parametre($_GET, 'culture'),
         ]);
         break;
 
     case 'resultat':
-        $commune = trim($_GET['commune'] ?? '');
-        $culture = trim($_GET['culture'] ?? '');
+        $commune = parametre($_GET, 'commune', 5);
+        $culture = parametre($_GET, 'culture');
         try {
             if ($demo) {
                 $donnees = fictif_resultat($commune, $culture);
@@ -76,7 +79,9 @@ switch ($page) {
             } else {
                 $pdo = base();
                 if ($pdo === null) { indisponible($page); break; }
-                $donnees = pont_resultat($pdo, $commune, $culture);
+                demarrer_session();
+                $_SESSION['calculs'] ??= [];
+                $donnees = pont_resultat($pdo, $commune, $culture, static fn(): bool => calcul_permis($_SESSION['calculs'], time()));
             }
             afficher('resultat.php', ['titre' => 'Résultat', 'page' => $page, 'donnees' => $donnees, 'csrf' => jeton_csrf()]);
         } catch (InvalidArgumentException $e) {
@@ -88,7 +93,7 @@ switch ($page) {
         } catch (Throwable $e) {
             // QuotaDepasse, API, base... : jamais le message (il peut contenir l'URL de l'API, donc la clé)
             error_log('index.php resultat : ' . get_class($e));
-            indisponible($page);
+            indisponible($page, $e instanceof ApiException ? message_erreur_api($e) : null);
         }
         break;
 
@@ -108,6 +113,58 @@ switch ($page) {
             break;
         }
         header('Location: index.php?efface=1', true, 303);
+        break;
+
+    case 'connexion':   // espace administrateur : POST + CSRF + verrouillage après 5 échecs
+        if (admin_connecte()) { header('Location: index.php?page=admin', true, 303); break; }
+        $erreur = null;
+        if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
+            if (!csrf_valide(parametre($_POST, 'csrf', 64))) {
+                http_response_code(400); $erreur = 'Demande invalide : rechargez la page.';
+            } else {
+                $_SESSION['admin_etat'] ??= [];
+                $r = tenter_connexion($_SESSION['admin_etat'], parametre($_POST, 'identifiant'), parametre($_POST, 'mot_de_passe', 200),
+                    (string) getenv('ADMIN_USER'), (string) getenv('ADMIN_PASSWORD_HASH'), time());
+                if ($r === 'ok') {
+                    session_regenerate_id(true);
+                    $_SESSION['admin'] = true;
+                    header('Location: index.php?page=admin', true, 303);
+                    break;
+                }
+                http_response_code($r === 'verrouille' ? 429 : 401);
+                $erreur = match ($r) {
+                    'verrouille' => 'Trop d\'essais : réessayez dans 15 minutes.',
+                    'non_configure' => 'L\'espace d\'administration n\'est pas activé.',
+                    default => 'Identifiant ou mot de passe incorrect.',
+                };
+            }
+        }
+        afficher('admin/connexion.php', ['titre' => 'Administration', 'page' => $page, 'csrf' => jeton_csrf(), 'erreur' => $erreur]);
+        break;
+
+    case 'admin':
+    case 'admin_purger':
+        if (!admin_connecte()) { header('Location: index.php?page=connexion', true, 303); break; }
+        $pdo = base();
+        if ($pdo === null) { indisponible($page); break; }
+        $purge = null;
+        if ($page === 'admin_purger') {
+            if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST' || !csrf_valide(parametre($_POST, 'csrf', 64))) {
+                http_response_code(400);
+                afficher('etats/invalide.php', ['titre' => 'Demande refusée', 'page' => $page, 'message' => "La demande n'est pas valide."]);
+                break;
+            }
+            $purge = purger_anciennes_lignes($pdo, 30);
+        }
+        afficher('admin/tableau.php', ['titre' => 'Administration', 'page' => 'admin', 'stats' => stats_admin($pdo), 'csrf' => jeton_csrf(), 'purge' => $purge]);
+        break;
+
+    case 'deconnexion':
+        if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && csrf_valide(parametre($_POST, 'csrf', 64))) {
+            unset($_SESSION['admin']);
+            session_regenerate_id(true);
+        }
+        header('Location: index.php', true, 303);
         break;
 
     case 'methode':
